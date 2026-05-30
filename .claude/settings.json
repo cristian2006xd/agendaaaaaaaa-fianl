@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -w \"\\\\nHTTP:%{http_code}\" http://10.0.153.62:5050/api/test)",
+      "PowerShell(& \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -proot agenda_telefonica_inamhi -e \"SELECT id, nombres, direccion_domiciliaria FROM contactos WHERE id = 20;\" 2>&1 | Where-Object { $_ -notmatch \"Warning\" })",
+      "Bash(mysql -u root -proot agenda_telefonica_inamhi -e \"DESCRIBE contactos;\")",
+      "PowerShell(mysql -u root -proot agenda_telefonica_inamhi -e \"DESCRIBE contactos;\" 2>&1)",
+      "PowerShell(Get-Command mysql -ErrorAction SilentlyContinue; \\(Get-ChildItem \"C:\\\\Program Files\\\\MySQL\" -Recurse -Filter \"mysql.exe\" -ErrorAction SilentlyContinue | Select-Object FullName -First 3\\))",
+      "PowerShell(& \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -proot agenda_telefonica_inamhi -e \"DESCRIBE contactos;\" 2>&1)",
+      "PowerShell(& \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -proot agenda_telefonica_inamhi -e \"SELECT id, nombres, apellidos, direccion_domiciliaria FROM contactos ORDER BY id DESC LIMIT 10;\" 2>&1)",
+      "PowerShell(& \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -proot agenda_telefonica_inamhi -e \"SELECT id, nombres, IFNULL\\(direccion_domiciliaria, 'ES_NULL'\\) as dir, LENGTH\\(direccion_domiciliaria\\) as len FROM contactos ORDER BY id DESC LIMIT 10;\" 2>&1)",
+      "PowerShell(& \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -proot agenda_telefonica_inamhi -e \"SELECT id, nombres, QUOTE\\(direccion_domiciliaria\\) as dir FROM contactos WHERE id IN \\(38,39\\);\" 2>&1)",
+      "PowerShell(& \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -proot agenda_telefonica_inamhi -e \"SELECT id, nombres, QUOTE\\(direccion_domiciliaria\\) as dir, created_at FROM contactos ORDER BY id DESC LIMIT 15;\" 2>&1)",
+      "PowerShell(& \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -proot agenda_telefonica_inamhi -e \"SELECT id, nombres, QUOTE\\(direccion_domiciliaria\\) as dir, created_at FROM contactos WHERE direccion_domiciliaria IS NOT NULL ORDER BY id DESC;\" 2>&1)",
+      "PowerShell(\\(Get-Item \"c:\\\\Users\\\\dominio\\\\Desktop\\\\otro\\\\agenda-telef\\\\backend\\\\app.py\"\\).LastWriteTime)",
+      "PowerShell(& \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -proot agenda_telefonica_inamhi -e \"SELECT id, nombres, QUOTE\\(direccion_domiciliaria\\) as dir, created_at FROM contactos WHERE id IN \\(39\\) ORDER BY id DESC;\" 2>&1)",
+      "PowerShell(& \"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -proot agenda_telefonica_inamhi -e \"ALTER TABLE contactos MODIFY COLUMN direccion_domiciliaria VARCHAR\\(300\\);\" 2>&1)",
+      "PowerShell(Get-Process -Name python,python3,py -ErrorAction SilentlyContinue)"
+    ]
+  }
+}

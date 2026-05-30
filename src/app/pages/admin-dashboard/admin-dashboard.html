@@ -1,0 +1,600 @@
+<section class="admin-page">
+
+  <header class="admin-header">
+
+    <div class="header-info">
+      <span class="system-badge">
+        <i class="bi bi-cloud-fill"></i>
+        INAMHI
+      </span>
+
+      <h1>Panel Administrativo</h1>
+
+      <p>
+        Gestión institucional de contactos telefónicos.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="logout-btn"
+      (click)="logout()"
+    >
+      <i class="bi bi-box-arrow-right"></i>
+      Cerrar sesión
+    </button>
+
+  </header>
+
+  <main class="admin-content">
+
+    <section class="stats-grid">
+
+      <article class="stat-card">
+        <div class="stat-icon blue">
+          <i class="bi bi-people-fill"></i>
+        </div>
+
+        <div class="stat-info">
+          <strong>{{ totalContactos }}</strong>
+          <span>Total contactos</span>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon green">
+          <i class="bi bi-check-circle-fill"></i>
+        </div>
+
+        <div class="stat-info">
+          <strong>{{ contactosActivos }}</strong>
+          <span>Activos</span>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon orange">
+          <i class="bi bi-geo-alt-fill"></i>
+        </div>
+
+        <div class="stat-info">
+          <strong>{{ ciudadesRegistradas }}</strong>
+          <span>Provincias</span>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon purple">
+          <i class="bi bi-building-fill"></i>
+        </div>
+
+        <div class="stat-info">
+          <strong>{{ unidadesRegistradas }}</strong>
+          <span>Unidades</span>
+        </div>
+      </article>
+
+    </section>
+
+    <section class="toolbar">
+
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+
+        <input
+          type="text"
+          placeholder="Buscar contacto..."
+          [(ngModel)]="searchText"
+          [disabled]="cargandoContactos"
+        >
+      </div>
+
+      <div class="toolbar-actions">
+
+        <button
+          type="button"
+          class="export-btn"
+          (click)="exportarExcel()"
+          [disabled]="cargandoContactos || contactosFiltrados.length === 0"
+          title="Exportar contactos a Excel"
+        >
+          <i class="bi bi-file-earmark-excel-fill"></i>
+          Exportar Excel
+        </button>
+
+        <button
+          type="button"
+          class="add-btn"
+          (click)="agregar()"
+          [disabled]="cargandoContactos"
+        >
+          <i class="bi bi-plus-circle-fill"></i>
+          Nuevo contacto
+        </button>
+
+      </div>
+
+    </section>
+
+    <section class="table-card">
+
+      <div class="table-header">
+        <div>
+          <h2>Contactos registrados</h2>
+
+          <span *ngIf="!cargandoContactos">
+            {{ contactosFiltrados.length }}
+            resultado(s)
+          </span>
+
+          <span *ngIf="cargandoContactos">
+            Cargando información...
+          </span>
+        </div>
+      </div>
+
+      <div
+        class="empty-table loading-state"
+        *ngIf="cargandoContactos"
+      >
+        <i class="bi bi-arrow-repeat"></i>
+
+        <h3>Cargando contactos...</h3>
+
+        <p>
+          Obteniendo registros desde la base de datos.
+        </p>
+      </div>
+
+      <div
+        class="empty-table"
+        *ngIf="!cargandoContactos && contactosFiltrados.length === 0"
+      >
+        <i class="bi bi-person-x-fill"></i>
+
+        <h3>Sin contactos</h3>
+
+        <p>
+          No existen registros disponibles.
+        </p>
+      </div>
+
+      <div
+        class="table-responsive"
+        *ngIf="!cargandoContactos && contactosFiltrados.length > 0"
+      >
+
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Funcionario</th>
+              <th>Cargo</th>
+              <th>Unidad</th>
+              <th>Provincia</th>
+              <th>Teléfono</th>
+              <th>Correo</th>
+              <th>Dirección</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let contacto of contactosFiltrados; let i = index">
+
+              <td>
+                {{ i + 1 }}
+              </td>
+
+              <td>
+                <div class="user-info">
+                  <div class="user-avatar">
+                    {{
+                      (contacto.nombres || '').charAt(0)
+                    }}{{
+                      (contacto.apellidos || '').charAt(0)
+                    }}
+                  </div>
+
+                  <div>
+                    <strong>
+                      {{ contacto.nombres }}
+                      {{ contacto.apellidos }}
+                    </strong>
+
+                    <small>
+                      Ext. {{ contacto.extension || '---' }}
+                    </small>
+                  </div>
+                </div>
+              </td>
+
+              <td>{{ contacto.cargo }}</td>
+
+              <td>{{ contacto.unidad }}</td>
+
+              <td>
+                <span class="province-badge">
+                  <i class="bi bi-geo-alt-fill"></i>
+                  {{ contacto.ciudad }}
+                </span>
+              </td>
+
+              <td>{{ contacto.telefono }}</td>
+
+              <td>{{ contacto.correo || '-' }}</td>
+
+              <td>
+                <span *ngIf="contacto.direccion_domiciliaria" class="direccion-cell">
+                  <i class="bi bi-house-fill"></i>
+                  {{ contacto.direccion_domiciliaria }}
+                </span>
+                <span *ngIf="!contacto.direccion_domiciliaria" class="sin-dato">—</span>
+              </td>
+
+              <td>
+                <span
+                  class="estado"
+                  [class.inactivo]="contacto.estado === 'inactivo'"
+                >
+                  {{ contacto.estado }}
+                </span>
+              </td>
+
+              <td>
+                <div class="actions">
+                  <button
+                    type="button"
+                    class="edit"
+                    (click)="editar(contacto)"
+                  >
+                    <i class="bi bi-pencil-fill"></i>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete"
+                    (click)="eliminar(contacto)"
+                  >
+                    <i class="bi bi-trash-fill"></i>
+                  </button>
+                </div>
+              </td>
+
+            </tr>
+          </tbody>
+        </table>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Toast de notificación -->
+  <div
+    class="toast-notify"
+    [class.toast-exito]="toast.tipo === 'exito'"
+    [class.toast-error]="toast.tipo === 'error'"
+    [class.toast-visible]="toast.visible"
+  >
+    <div class="toast-icon">
+      <i class="bi" [class.bi-check-circle-fill]="toast.tipo === 'exito'" [class.bi-x-circle-fill]="toast.tipo === 'error'"></i>
+    </div>
+    <span class="toast-msg">{{ toast.mensaje }}</span>
+    <button type="button" class="toast-close" (click)="toast.visible = false">
+      <i class="bi bi-x"></i>
+    </button>
+  </div>
+
+  <section class="modal-backdrop-custom" *ngIf="modalAbierto">
+    <div class="contact-modal">
+
+      <header class="modal-header-custom">
+        <div class="modal-title-group">
+          <span class="modal-badge">
+            <i class="bi bi-person-lines-fill"></i>
+            {{ modoEdicion ? 'Editar' : 'Nuevo' }}
+          </span>
+          <h2>{{ modoEdicion ? 'Editar contacto' : 'Registrar contacto' }}</h2>
+          <p>Complete todos los campos obligatorios <span class="req-mark">*</span></p>
+        </div>
+
+        <button type="button" class="close-modal" (click)="cerrarModal()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </header>
+
+      <form class="modal-form" (ngSubmit)="guardarContacto()" novalidate>
+
+        <!-- SECCIÓN 1: Datos personales -->
+        <div class="form-section">
+          <div class="form-section-title">
+            <i class="bi bi-person-fill"></i>
+            Datos personales
+          </div>
+
+          <div class="form-grid">
+
+            <div class="form-group" [class.has-error]="campoConError === 'nombres'">
+              <label>Nombres <span class="req-mark">*</span></label>
+              <div class="input-wrapper">
+                <i class="bi bi-type field-icon"></i>
+                <input
+                  type="text"
+                  name="nombres"
+                  [(ngModel)]="contactoForm.nombres"
+                  (input)="soloLetrasInput('nombres')"
+                  (focus)="campoConError = campoConError === 'nombres' ? '' : campoConError"
+                  placeholder="Ej: Juan Carlos"
+                  maxlength="120"
+                  autocomplete="off"
+                >
+              </div>
+              <span class="error-msg" *ngIf="campoConError === 'nombres'">
+                <i class="bi bi-exclamation-circle-fill"></i> {{ errorFormulario }}
+              </span>
+            </div>
+
+            <div class="form-group" [class.has-error]="campoConError === 'apellidos'">
+              <label>Apellidos <span class="req-mark">*</span></label>
+              <div class="input-wrapper">
+                <i class="bi bi-type field-icon"></i>
+                <input
+                  type="text"
+                  name="apellidos"
+                  [(ngModel)]="contactoForm.apellidos"
+                  (input)="soloLetrasInput('apellidos')"
+                  (focus)="campoConError = campoConError === 'apellidos' ? '' : campoConError"
+                  placeholder="Ej: Pérez Torres"
+                  maxlength="120"
+                  autocomplete="off"
+                >
+              </div>
+              <span class="error-msg" *ngIf="campoConError === 'apellidos'">
+                <i class="bi bi-exclamation-circle-fill"></i> {{ errorFormulario }}
+              </span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SECCIÓN 2: Cargo e institución -->
+        <div class="form-section">
+          <div class="form-section-title">
+            <i class="bi bi-building-fill"></i>
+            Cargo e institución
+          </div>
+
+          <div class="form-grid">
+
+            <div class="form-group" [class.has-error]="campoConError === 'cargo'">
+              <label>Cargo <span class="req-mark">*</span></label>
+              <div class="input-wrapper">
+                <i class="bi bi-briefcase-fill field-icon"></i>
+                <input
+                  type="text"
+                  name="cargo"
+                  [(ngModel)]="contactoForm.cargo"
+                  (focus)="campoConError = campoConError === 'cargo' ? '' : campoConError"
+                  placeholder="Ej: Analista Meteorológico"
+                  maxlength="150"
+                  autocomplete="off"
+                >
+              </div>
+              <span class="error-msg" *ngIf="campoConError === 'cargo'">
+                <i class="bi bi-exclamation-circle-fill"></i> {{ errorFormulario }}
+              </span>
+            </div>
+
+            <div class="form-group" [class.has-error]="campoConError === 'unidad'">
+              <label>Unidad <span class="req-mark">*</span></label>
+              <div class="input-wrapper">
+                <i class="bi bi-diagram-3-fill field-icon"></i>
+                <input
+                  type="text"
+                  name="unidad"
+                  [(ngModel)]="contactoForm.unidad"
+                  (focus)="campoConError = campoConError === 'unidad' ? '' : campoConError"
+                  placeholder="Ej: Dirección Técnica"
+                  maxlength="150"
+                  autocomplete="off"
+                >
+              </div>
+              <span class="error-msg" *ngIf="campoConError === 'unidad'">
+                <i class="bi bi-exclamation-circle-fill"></i> {{ errorFormulario }}
+              </span>
+            </div>
+
+            <div class="form-group" [class.has-error]="campoConError === 'ciudad'">
+              <label>Provincia <span class="req-mark">*</span></label>
+              <div class="input-wrapper select-wrapper">
+                <i class="bi bi-geo-alt-fill field-icon"></i>
+                <select
+                  name="ciudad"
+                  [(ngModel)]="contactoForm.ciudad"
+                  (change)="campoConError = campoConError === 'ciudad' ? '' : campoConError"
+                >
+                  <option value="">— Seleccione una provincia —</option>
+                  <option *ngFor="let provincia of provinciasEcuador" [value]="provincia">
+                    {{ provincia }}
+                  </option>
+                </select>
+              </div>
+              <span class="error-msg" *ngIf="campoConError === 'ciudad'">
+                <i class="bi bi-exclamation-circle-fill"></i> {{ errorFormulario }}
+              </span>
+            </div>
+
+            <div class="form-group" [class.has-error]="campoConError === 'estado'">
+              <label>Estado <span class="req-mark">*</span></label>
+              <div class="input-wrapper select-wrapper">
+                <i class="bi bi-toggle-on field-icon"></i>
+                <select
+                  name="estado"
+                  [(ngModel)]="contactoForm.estado"
+                >
+                  <option value="activo">Activo</option>
+                  <option value="inactivo">Inactivo</option>
+                </select>
+              </div>
+              <span class="error-msg" *ngIf="campoConError === 'estado'">
+                <i class="bi bi-exclamation-circle-fill"></i> {{ errorFormulario }}
+              </span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- SECCIÓN 3: Datos de contacto -->
+        <div class="form-section">
+          <div class="form-section-title">
+            <i class="bi bi-telephone-fill"></i>
+            Datos de contacto
+          </div>
+
+          <div class="form-grid">
+
+            <div class="form-group" [class.has-error]="campoConError === 'telefono'">
+              <label>Teléfono <span class="req-mark">*</span></label>
+              <div class="input-wrapper">
+                <i class="bi bi-phone-fill field-icon"></i>
+                <input
+                  type="text"
+                  name="telefono"
+                  [(ngModel)]="contactoForm.telefono"
+                  (input)="telefonoInput()"
+                  (keydown)="bloquearNoNumeros($event)"
+                  (focus)="campoConError = campoConError === 'telefono' ? '' : campoConError"
+                  placeholder="0999 999 999"
+                  maxlength="10"
+                  inputmode="numeric"
+                  autocomplete="off"
+                >
+              </div>
+              <span class="error-msg" *ngIf="campoConError === 'telefono'">
+                <i class="bi bi-exclamation-circle-fill"></i> {{ errorFormulario }}
+              </span>
+            </div>
+
+            <div class="form-group" [class.has-error]="campoConError === 'extension'">
+              <label>Extensión <span class="field-optional">(opcional)</span></label>
+              <div class="input-wrapper">
+                <i class="bi bi-hash field-icon"></i>
+                <input
+                  type="text"
+                  name="extension"
+                  [(ngModel)]="contactoForm.extension"
+                  (input)="extensionInput()"
+                  (keydown)="bloquearExtension($event)"
+                  (focus)="campoConError = campoConError === 'extension' ? '' : campoConError"
+                  placeholder="101"
+                  maxlength="5"
+                  inputmode="numeric"
+                  autocomplete="off"
+                >
+              </div>
+              <span class="error-msg" *ngIf="campoConError === 'extension'">
+                <i class="bi bi-exclamation-circle-fill"></i> {{ errorFormulario }}
+              </span>
+            </div>
+
+            <div class="form-group full" [class.has-error]="campoConError === 'correo'">
+              <label>Correo electrónico <span class="field-optional">(opcional)</span></label>
+              <div class="input-wrapper">
+                <i class="bi bi-envelope-fill field-icon"></i>
+                <input
+                  type="email"
+                  name="correo"
+                  [(ngModel)]="contactoForm.correo"
+                  (input)="correoInput()"
+                  (keydown)="bloquearEspaciosCorreo($event)"
+                  (focus)="campoConError = campoConError === 'correo' ? '' : campoConError"
+                  placeholder="funcionario@inamhi.gob.ec"
+                  maxlength="120"
+                  autocomplete="off"
+                >
+              </div>
+              <span class="error-msg" *ngIf="campoConError === 'correo'">
+                <i class="bi bi-exclamation-circle-fill"></i> {{ errorFormulario }}
+              </span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Observación y Dirección -->
+        <div class="form-section no-border">
+
+          <div class="form-grid">
+
+            <div class="form-group full" [class.has-error]="campoConError === 'direccion_domiciliaria'">
+              <label>
+                Dirección domiciliaria
+                <span class="field-optional">(opcional)</span>
+              </label>
+              <div class="input-wrapper">
+                <i class="bi bi-house-fill field-icon"></i>
+                <input
+                  type="text"
+                  name="direccion_domiciliaria"
+                  [(ngModel)]="contactoForm.direccion_domiciliaria"
+                  (focus)="campoConError = campoConError === 'direccion_domiciliaria' ? '' : campoConError"
+                  placeholder="Ej: Av. Amazonas N24-56, Quito"
+                  maxlength="300"
+                  autocomplete="off"
+                >
+              </div>
+              <span class="error-msg" *ngIf="campoConError === 'direccion_domiciliaria'">
+                <i class="bi bi-exclamation-circle-fill"></i> {{ errorFormulario }}
+              </span>
+            </div>
+
+            <div class="form-group full">
+              <label>Observación <span class="field-optional">(opcional)</span></label>
+              <div class="input-wrapper">
+                <textarea
+                  name="observacion"
+                  [(ngModel)]="contactoForm.observacion"
+                  placeholder="Notas adicionales sobre el funcionario..."
+                  rows="2"
+                ></textarea>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <footer class="modal-actions">
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="cerrarModal()"
+            [disabled]="guardando"
+          >
+            <i class="bi bi-x-circle"></i>
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="save-btn"
+            [disabled]="guardando"
+          >
+            <span *ngIf="!guardando">
+              <i class="bi bi-check-circle-fill"></i>
+              {{ modoEdicion ? 'Actualizar' : 'Guardar contacto' }}
+            </span>
+            <span *ngIf="guardando">
+              <i class="bi bi-arrow-repeat saving-spin"></i>
+              Guardando...
+            </span>
+          </button>
+        </footer>
+
+      </form>
+    </div>
+  </section>
+
+</section>
